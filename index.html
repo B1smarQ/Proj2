@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Калькулятор последствий наводнения</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">Система анализа</p>
+          <h1>Калькулятор последствий наводнения</h1>
+          <p class="subtitle">Интерактивная модель динамики социальных, территориальных, экономических и экологических показателей.</p>
+        </div>
+        <div class="badge">расчётная модель</div>
+      </header>
+
+      <section class="notice">
+        Задайте исходные значения показателей и параметры воздействия, чтобы получить динамику последствий и итоговую сводку расчёта.
+      </section>
+
+      <section class="method-strip" aria-label="Общая схема оценки ущерба">
+        <div><strong>Опасность</strong><span>параметры воздействия</span></div>
+        <div><strong>Экспозиция</strong><span>люди, территория, объекты</span></div>
+        <div><strong>Уязвимость</strong><span>реакция на воздействие</span></div>
+        <div><strong>Расчёт</strong><span>система из 14 уравнений</span></div>
+        <div><strong>Результат</strong><span>графики и итоговые значения</span></div>
+      </section>
+
+      <div class="layout">
+        <aside class="panel controls-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Ввод данных</p>
+              <h2>Параметры расчёта</h2>
+            </div>
+            <button id="demoButton" class="button button-secondary">Демо</button>
+          </div>
+
+          <div class="control-grid two-columns">
+            <label>Длительность, t<input id="duration" type="number" min="0.000001" step="0.001" value="0.01" /></label>
+            <label>Шаг, Δt<input id="dt" type="number" min="0.0000001" step="0.000001" value="0.00001" /></label>
+          </div>
+
+          <details open>
+            <summary>Начальные значения Zᵢ(0)</summary>
+            <div id="initialFields" class="control-grid two-columns"></div>
+          </details>
+
+          <details open>
+            <summary>Внешние коэффициенты</summary>
+            <div id="factorFields" class="control-grid two-columns"></div>
+          </details>
+
+          <div class="actions">
+            <button id="calculateButton" class="button button-primary">Рассчитать</button>
+            <button id="resetButton" class="button button-secondary">Сбросить</button>
+          </div>
+
+          <p id="status" class="status" role="status">Готово к расчёту.</p>
+        </aside>
+
+        <section class="content">
+          <div class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Результат</p>
+                <h2>Изменение показателей во времени</h2>
+              </div>
+              <span id="stepsInfo" class="muted">—</span>
+            </div>
+            <div id="chart" class="chart" aria-label="Нормированный график результатов"></div>
+            <p class="chart-note">Чтобы линии не сливались из-за разных единиц измерения, на графике каждая переменная масштабируется отдельно от 0 до 1. Абсолютные значения находятся в таблице ниже.</p>
+            <div id="legend" class="legend"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Профиль показателей</p>
+                <h2>Полярная диаграмма</h2>
+              </div>
+              <span class="muted">нормированный итог</span>
+            </div>
+            <div id="radarChart" class="radar-chart" aria-label="Полярная диаграмма итогового профиля показателей"></div>
+            <p class="chart-note">Каждая ось соответствует отдельному показателю. Значения приведены к шкале 0…1 для сопоставления показателей с разными единицами измерения.</p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Итоговые значения</p>
+                <h2>Сводная таблица</h2>
+              </div>
+              <button id="csvButton" class="button button-secondary" disabled>Скачать CSV</button>
+            </div>
+            <div class="table-wrap"><table id="resultsTable"></table></div>
+          </div>
+
+          <div class="panel formula-panel">
+            <p class="eyebrow">Модель</p>
+            <h2>Что рассчитывает программа</h2>
+            <p>Для каждого состояния используется форма <code>dZᵢ/dt = Fᵢ(Z₁, …, Z₁₄, t) / Zᵢ</code>. Расчёт учитывает взаимосвязи между четырнадцатью показателями и набором функций <code>f₁ … f₆₆</code>.</p>
+            <div class="formula-list">
+              <span><b>Z₁</b> — погибшие люди</span>
+              <span><b>Z₃</b> — площадь зоны чрезвычайной ситуации</span>
+              <span><b>Z₅</b> — ущерб коммерческой организации</span>
+              <span><b>Z₇</b> — земли, исключённые из сельхозоборота</span>
+              <span><b>Z₁₀</b> — восстановительный период</span>
+              <span><b>Z₁₄</b> — административно-территориальный ущерб</span>
+            </div>
+            <p class="model-note"><b>Контекст предметной области.</b> Оценка последствий наводнения учитывает опасность, экспозицию и уязвимость объектов. На основе введённых параметров система рассчитывает взаимосвязанную динамику социальных, территориальных, экономических, экологических и сельскохозяйственных показателей.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
